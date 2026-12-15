@@ -98,10 +98,10 @@ export default function Supply() {
   return (
     <section className="supply" id="products" ref={root} aria-labelledby="supply-title">
       <div className="wrap supply__head">
-        <h2 className="h2" id="supply-title" data-reveal>
+        <h2 className="h2" id="supply-title" data-split>
           What we supply
         </h2>
-        <div className="supply__nav">
+        <div className="supply__nav" data-reveal="right">
           <button type="button" className="round" aria-label="Previous products" onClick={() => go(-1)}>
             <ArrowLeft size={20} strokeWidth={2} />
           </button>

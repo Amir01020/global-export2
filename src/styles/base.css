@@ -43,6 +43,12 @@ body {
   overflow-x: clip;
 }
 
+/* blocks waiting to slide in from the side must not widen the page */
+main,
+footer {
+  overflow-x: clip;
+}
+
 h1,
 h2,
 h3,

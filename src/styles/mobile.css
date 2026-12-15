@@ -22,8 +22,22 @@
   }
 
   /* ---- header + menu ---- */
-  .hd {
-    height: 6.4rem;
+  :root {
+    --hd: 6.4rem;
+  }
+
+  /* an open menu needs the solid header behind it */
+  .hd.is-open {
+    color: var(--ink);
+    background: var(--cream);
+  }
+
+  .hd.is-open .hd__logo {
+    color: #20295a;
+  }
+
+  .hd.is-open .pill {
+    background: #f6f6f6;
   }
 
   .hd__logo svg {
@@ -82,6 +96,12 @@
     margin-left: 1.2rem;
     padding: 0 1.1rem;
     border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    transition: background-color 0.45s;
+  }
+
+  .hd.is-solid .hd__burger,
+  .hd.is-open .hd__burger {
     background: #f1f1ec;
   }
 
@@ -89,7 +109,7 @@
     display: block;
     height: 2px;
     border-radius: 2px;
-    background: var(--ink);
+    background: currentColor;
     transition: transform 0.35s var(--ease);
   }
 
@@ -104,7 +124,7 @@
   /* ---- hero ---- */
   .hero {
     height: auto;
-    min-height: calc(100svh - 6.4rem);
+    min-height: 100svh;
     padding-bottom: 2.4rem;
     display: flex;
     flex-direction: column;
@@ -113,7 +133,7 @@
   .hero__glow {
     left: auto;
     right: -14rem;
-    top: 16rem;
+    top: calc(16rem + var(--hd));
     width: 40rem;
     height: 50rem;
   }
@@ -138,7 +158,7 @@
   }
 
   .hero__in {
-    padding-top: 5.6rem;
+    padding-top: calc(5.6rem + var(--hd));
   }
 
   .hero__title {

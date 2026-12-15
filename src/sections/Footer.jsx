@@ -56,23 +56,23 @@ export default function Footer() {
       <Dust />
       <div className="wrap">
         <div className="ft__top">
-          <p className="ft__claim" data-reveal>
+          <p className="ft__claim" data-split>
             Reliable quality.
             <br />
             Long-term partnership.
           </p>
-          <div className="ft__card" data-reveal>
+          <div className="ft__card" data-reveal="right">
             <h2>Planning a shipment?</h2>
             <p>Send us the product, volume and destination — we'll come back with options.</p>
             <EmailForm className="mailf--ft" placeholder="Email address" button="Send" done="Thanks! We'll be in touch shortly." />
           </div>
         </div>
-        <div className="ft__mid">
+        <div className="ft__mid" data-stagger>
           <div className="ft__brand">
             <Logo className="ft__logo" />
             <p>Global Export Company LLC grows, processes and exports agricultural products from Uzbekistan to more than 55 countries.</p>
             <p className="ft__follow">Follow us</p>
-            <ul className="social">
+            <ul className="social" data-stagger>
               {SOCIAL.map(({ name, Icon, cls }) => (
                 <li key={name}>
                   <a className={`social__${cls}`} href="#top" aria-label={name}>
@@ -94,7 +94,7 @@ export default function Footer() {
             </div>
           ))}
         </div>
-        <div className="ft__bottom">
+        <div className="ft__bottom" data-reveal="fade">
           <p>© 2026 Global Export Company LLC. All rights reserved.</p>
           <a href="#top" className="ft__privacy">
             Privacy policy

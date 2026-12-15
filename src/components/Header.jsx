@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Globe, Newspaper, Package, Phone, ShieldCheck, Users } from 'lucide-react';
+import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Logo from './Logo';
+import { onReady } from '../lib/boot';
+import { runtime } from '../lib/registry';
 
 const NAV = [
   { label: 'Products', href: '#products', icon: Package },
@@ -11,23 +14,48 @@ const NAV = [
   { label: 'Contacts', href: '#contacts', icon: Phone },
 ];
 
-// Sticky header: tucks away while scrolling down, comes back on the way up.
+// Fixed header. See-through over the hero; once the hero has scrolled
+// away it turns cream, tucks away while scrolling down and comes back on
+// the way up.
 export default function Header() {
   const ref = useRef(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
+    const hero = document.querySelector('.hero');
+    let end = 0; // scroll position where the hero's bottom meets the header's
+    const measure = () => {
+      end = hero ? hero.offsetTop + hero.offsetHeight - el.offsetHeight : 8;
+    };
+    const apply = (y, dir) => {
+      const past = y > end;
+      el.classList.toggle('is-solid', past);
+      el.classList.toggle('is-hidden', past && dir > 0 && y > end + 240 && !el.matches(':focus-within'));
+    };
+    measure();
+    apply(window.scrollY, 0);
     const st = ScrollTrigger.create({
       start: 0,
       end: 'max',
-      onUpdate: (self) => {
-        const y = self.scroll();
-        el.classList.toggle('is-scrolled', y > 8);
-        el.classList.toggle('is-hidden', self.direction > 0 && y > 400 && !el.matches(':focus-within'));
+      onRefresh: (self) => {
+        measure();
+        apply(self.scroll(), 0);
       },
+      onUpdate: (self) => apply(self.scroll(), self.direction),
     });
-    return () => st.kill();
+
+    // the header drops in with the hero once the preloader lifts
+    const parts = el.querySelectorAll('.hd__in > *');
+    const still = runtime.reduced || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still) gsap.set(parts, { autoAlpha: 0, y: -18 });
+    const off = onReady(() => {
+      if (!still) gsap.to(parts, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.06, delay: 0.15, clearProps: 'opacity,visibility,transform' });
+    });
+    return () => {
+      st.kill();
+      off?.();
+    };
   }, []);
 
   useEffect(() => {

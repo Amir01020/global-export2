@@ -56,7 +56,7 @@ export default function Why() {
   return (
     <section className="why" ref={root} aria-labelledby="why-title">
       <div className="wrap">
-        <h2 className="h2 why__title" id="why-title" data-reveal>
+        <h2 className="h2 why__title" id="why-title" data-split>
           Why partners find
           <br />
           us easy to work with
@@ -85,7 +85,7 @@ export default function Why() {
           ))}
           <span className="tl__end" aria-hidden="true" />
         </ol>
-        <div className="why__cta">
+        <div className="why__cta" data-reveal>
           <a className="btn btn--green" href="#contacts">
             Request a Quote <ArrowRight size={18} strokeWidth={2} />
           </a>

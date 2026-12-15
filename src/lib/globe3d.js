@@ -1,6 +1,7 @@
 // The "Global reach" globe (three.js): land as rows of dots, a faint
 // graticule, a green rim light, and dotted routes from Tashkent that draw
-// themselves one after another. Turns once a minute.
+// themselves one after another. Turns once a minute on its own; it can be
+// dragged (with inertia), and picking a port turns its route to the front.
 import {
   BufferAttribute,
   BufferGeometry,
@@ -20,6 +21,10 @@ import {
 import landDots from '../data/land-dots.json';
 
 const DEG = Math.PI / 180;
+const TAU = Math.PI * 2;
+const PMIN = -0.25; // how far the globe tips, in radians
+const PMAX = 1.1;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const TASHKENT = { lat: 41.3, lon: 69.24 };
 
 function toXYZ(lat, lon, r = 1, out = new Vector3()) {
@@ -208,10 +213,13 @@ export function createGlobe(canvas, { ports, view = { lat: 30, lon: 62 }, period
   const spin = new Group();
   tilt.add(spin);
   scene.add(tilt);
-  tilt.rotation.x = view.lat * DEG;
+  const PITCH0 = view.lat * DEG;
   tilt.rotation.z = -0.12; // the axis leans a little, like the design
   const startY = -view.lon * DEG;
-  spin.rotation.y = startY;
+  let yaw = startY; // spin.rotation.y
+  let pitch = PITCH0; // tilt.rotation.x
+  tilt.rotation.x = pitch;
+  spin.rotation.y = yaw;
 
   const body = new Mesh(new SphereGeometry(1, 96, 64), bodyMaterial());
   spin.add(body, graticule());
@@ -276,9 +284,22 @@ export function createGlobe(canvas, { ports, view = { lat: 30, lon: 62 }, period
   const DUR = 0.8;
   const GAP = 0.15;
   const tmp = new Vector3();
-  const label = { x: 0, y: 0, facing: 0 };
+  const toCam = new Vector3();
+  const local = all.map((c) => toXYZ(c.lat, c.lon, 1.006));
+  const screen = all.map(() => ({ x: 0, y: 0, facing: -1 })); // markers on the canvas
+  const label = screen[0]; // Tashkent
   const still0 = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let wasFront = true;
+  let hovered = -1;
+
+  // ---- interaction state ----------------------------------------------------
+  let dragging = false;
+  let yawV = 0; // rad/s left over from a throw
+  let pitchV = 0;
+  let lastDrag = 0;
+  let idle = 99; // seconds since the last touch; the slow spin waits for it
+  let target = null; // { yaw, pitch } while turning to a picked port
+  const radius = () => Math.max(1, H * 0.4); // the sphere on the canvas, px
 
   return {
     resize,
@@ -286,11 +307,79 @@ export function createGlobe(canvas, { ports, view = { lat: 30, lon: 62 }, period
       if (drawStart >= 0) return;
       drawStart = time;
       // turn back so Tashkent is in front while the routes draw
-      if (!still0) spin.rotation.y = startY - ((Math.PI * 2) / period) * 3;
+      if (!still0 && idle > 5) yaw = startY - (TAU / period) * 3;
     },
     setActive(i) {
       active = i;
       flash[i + 1] = time;
+    },
+    // ---- pointer: the caller passes canvas px ----
+    // is (x, y) on the sphere?
+    over: (x, y) => Math.hypot(x - W / 2, y - H / 2) < radius() * 1.04,
+    // the port marker under (x, y), or -1
+    pick(x, y) {
+      let best = -1;
+      let bestD = 20;
+      for (let i = 1; i < all.length; i++) {
+        const m = screen[i];
+        if (m.facing < 0.12 || on[i] < 0.5) continue;
+        const d = Math.hypot(x - m.x, y - m.y);
+        if (d < bestD) {
+          bestD = d;
+          best = i - 1;
+        }
+      }
+      return best;
+    },
+    hover(i) {
+      if (i === hovered) return;
+      hovered = i;
+      if (i >= 0) flash[i + 1] = time;
+    },
+    grab() {
+      dragging = true;
+      target = null;
+      yawV = 0;
+      pitchV = 0;
+      idle = 0;
+    },
+    // dx, dy: px since the last call; ms: time since the last call
+    drag(dx, dy, ms) {
+      const r = radius();
+      const dyaw = dx / r;
+      const dp = dy / r;
+      yaw += dyaw;
+      pitch = clamp(pitch + dp, PMIN, PMAX);
+      const t = Math.max(ms, 8) / 1000;
+      yawV += (dyaw / t - yawV) * 0.6;
+      pitchV += (dp / t - pitchV) * 0.6;
+      lastDrag = performance.now();
+      idle = 0;
+    },
+    release() {
+      dragging = false;
+      idle = 0;
+      // let go after holding still: no throw
+      if (performance.now() - lastDrag > 90) {
+        yawV = 0;
+        pitchV = 0;
+      }
+      yawV = clamp(yawV, -7, 7);
+      pitchV = clamp(pitchV, -3, 3);
+    },
+    // turn so the route Tashkent → port i faces the viewer
+    focus(i) {
+      const p = ports[i];
+      if (!p) return;
+      const m = toXYZ(TASHKENT.lat, TASHKENT.lon).add(toXYZ(p.lat, p.lon)).normalize();
+      const lat = Math.asin(m.y);
+      const lon = Math.atan2(m.x, m.z);
+      const to = -lon;
+      const d = ((((to - yaw) % TAU) + TAU + Math.PI) % TAU) - Math.PI; // the short way round
+      target = { yaw: yaw + d, pitch: clamp(lat, 0.05, PMAX) };
+      yawV = 0;
+      pitchV = 0;
+      idle = 0;
     },
     // where Tashkent is on the canvas (px) and how much it faces us
     label: () => label,
@@ -299,11 +388,33 @@ export function createGlobe(canvas, { ports, view = { lat: 30, lon: 62 }, period
       if (!W) return;
       const s = Math.min(dt, 50) / 1000;
       time += s;
-      if (!still) spin.rotation.y += ((Math.PI * 2) / period) * s;
+      idle += s;
+      if (!dragging) {
+        if (target) {
+          const k = 1 - Math.exp(-s * 3.4);
+          yaw += (target.yaw - yaw) * k;
+          pitch += (target.pitch - pitch) * k;
+          idle = 0;
+          if (Math.abs(target.yaw - yaw) < 0.002 && Math.abs(target.pitch - pitch) < 0.002) target = null;
+        } else {
+          // the throw dies away, then the slow spin fades back in
+          yaw += yawV * s;
+          pitch = clamp(pitch + pitchV * s, PMIN, PMAX);
+          const f = Math.exp(-s * 2.6);
+          yawV *= f;
+          pitchV *= f;
+          const t = clamp((idle - 3) / 3, 0, 1);
+          const ramp = still ? 0 : t * t * (3 - 2 * t);
+          yaw += (TAU / period) * s * ramp;
+          pitch += (PITCH0 - pitch) * (1 - Math.exp(-s * 0.6)) * ramp;
+        }
+      }
+      spin.rotation.y = yaw;
+      tilt.rotation.x = pitch;
 
-      // Tashkent came round to the front again: draw the routes anew
+      // Tashkent came round to the front again on its own: draw the routes anew
       const front = label.facing > 0.15;
-      if (drawStart >= 0 && front && !wasFront && time - drawStart > 8) {
+      if (drawStart >= 0 && front && !wasFront && idle > 6 && time - drawStart > 8) {
         drawStart = time;
         for (let i = 1; i < all.length; i++) on[i] = 0;
       }
@@ -314,7 +425,7 @@ export function createGlobe(canvas, { ports, view = { lat: 30, lon: 62 }, period
         if (drawStart >= 0) prog = still ? 1 : Math.min(1, Math.max(0, (time - drawStart - i * GAP) / DUR));
         // ease out
         mat.uniforms.uProg.value = 1 - (1 - prog) ** 2;
-        const hi = i === active ? 1 : 0;
+        const hi = i === active || i === hovered ? 1 : 0;
         mat.uniforms.uHi.value += (hi - mat.uniforms.uHi.value) * Math.min(1, s * 6);
         // the port flashes when its route arrives
         if (prog >= 1 && on[i + 1] === 0) {
@@ -325,23 +436,23 @@ export function createGlobe(canvas, { ports, view = { lat: 30, lon: 62 }, period
       for (let i = 0; i < all.length; i++) {
         const age = time - flash[i];
         // Tashkent and the active port keep pulsing
-        const pulse = i === 0 || i === active + 1 ? ((time * 0.6 + i * 0.3) % 1) : 0;
+        const pulse = i === 0 || i === active + 1 || i === hovered + 1 ? (time * 0.6 + i * 0.3) % 1 : 0;
         ring[i] = age < 1.2 ? age / 1.2 : pulse;
         if (drawStart < 0 && i > 0) on[i] = 0;
       }
       mg.attributes.aOn.needsUpdate = true;
       mg.attributes.aRing.needsUpdate = true;
 
-      // Tashkent on screen, for the HTML label
-      toXYZ(TASHKENT.lat, TASHKENT.lon, 1.006, tmp);
-      spin.updateMatrixWorld();
-      tmp.applyMatrix4(spin.matrixWorld);
-      const n = tmp.clone().normalize();
-      const toCam = camera.position.clone().sub(tmp).normalize();
-      label.facing = n.dot(toCam);
-      tmp.project(camera);
-      label.x = (tmp.x * 0.5 + 0.5) * W;
-      label.y = (-tmp.y * 0.5 + 0.5) * H;
+      // the markers on screen: the Tashkent label and picking use them
+      scene.updateMatrixWorld();
+      for (let i = 0; i < all.length; i++) {
+        tmp.copy(local[i]).applyMatrix4(spin.matrixWorld);
+        toCam.copy(camera.position).sub(tmp).normalize();
+        screen[i].facing = toCam.dot(tmp.clone().normalize());
+        tmp.project(camera);
+        screen[i].x = (tmp.x * 0.5 + 0.5) * W;
+        screen[i].y = (-tmp.y * 0.5 + 0.5) * H;
+      }
 
       renderer.render(scene, camera);
     },

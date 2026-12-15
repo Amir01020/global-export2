@@ -19,7 +19,7 @@ export default function Certificates() {
   return (
     <section className="certs" id="certificates" aria-labelledby="certs-title">
       <div className="wrap certs__in">
-        <div className="cert-logo" data-reveal>
+        <div className="cert-logo" data-reveal="scale">
           <div className="cert-logo__disc" key={c.id}>
             <Check className="cert-logo__check" size={34} strokeWidth={1.6} />
             <p className="cert-logo__name">{c.id}</p>
@@ -30,7 +30,7 @@ export default function Certificates() {
           <p className="certs__hint" id="certs-title" data-reveal>
             Select a certificate to learn more
           </p>
-          <div className="certs__tabs" role="tablist" aria-labelledby="certs-title" onKeyDown={onKey} data-reveal>
+          <div className="certs__tabs" role="tablist" aria-labelledby="certs-title" onKeyDown={onKey} data-stagger>
             {CERTIFICATES.map((x, i) => (
               <button
                 key={x.id}

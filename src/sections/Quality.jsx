@@ -33,13 +33,13 @@ export default function Quality() {
     <section className="quality" id="quality" ref={root} aria-labelledby="quality-title">
       <div className="wrap quality__in">
         <div className="quality__txt">
-          <h2 className="h2 h2--lg" id="quality-title" data-reveal>
+          <h2 className="h2 h2--lg" id="quality-title" data-split>
             Quality is built in
             <br />
             at every step
           </h2>
           <p data-reveal>Every batch follows the same controlled path, from intake at the gate to the sealed bag in the container. Three checkpoints decide whether it moves on.</p>
-          <ul className="chips chips--beige" data-reveal>
+          <ul className="chips chips--beige" data-stagger>
             <li>ISO 22000</li>
             <li>HACCP</li>
             <li>In-house lab</li>

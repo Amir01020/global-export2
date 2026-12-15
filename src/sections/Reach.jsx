@@ -8,7 +8,7 @@ export default function Reach() {
       <Dust />
       <div className="wrap reach__in">
         <div className="reach__txt">
-          <h2 className="h2" id="reach-title" data-reveal>
+          <h2 className="h2" id="reach-title" data-split>
             We export to
             <br />
             55+ countries

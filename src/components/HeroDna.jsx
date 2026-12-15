@@ -20,6 +20,9 @@ export default function HeroDna({ hero }) {
     let spin = 0.6;
     let boost = 0;
     let lift = 0;
+    let top = 0; // the header's height: the hero runs under it
+    const measure = () => (top = document.querySelector('.hd')?.offsetHeight || 0);
+    measure();
     const motion = { intro: 0 };
     trackPointer();
 
@@ -57,7 +60,7 @@ export default function HeroDna({ hero }) {
       const rect = cv.getBoundingClientRect();
       // the canvas spans the hero; the helix sits on its right
       frame.cx = rect.width - 32.5 * r;
-      frame.cy = 43 * r - lift * 34 * r;
+      frame.cy = top + 43 * r - lift * 34 * r;
       frame.th = 54 * r;
       frame.len = 200 * r;
       dna.render({
@@ -75,7 +78,10 @@ export default function HeroDna({ hero }) {
       const cv = canvas.current;
       dna = api.createDna(cv);
       hero.current.classList.add('is-3d');
-      ro = new ResizeObserver(() => dna.resize());
+      ro = new ResizeObserver(() => {
+        measure();
+        dna.resize();
+      });
       ro.observe(cv);
       io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
       io.observe(cv);

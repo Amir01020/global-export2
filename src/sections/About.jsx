@@ -6,7 +6,7 @@ export default function About() {
     <section className="about" id="about" aria-labelledby="about-title">
       <div className="wrap">
         <div className="about__head">
-          <h2 className="h2" id="about-title" data-reveal>
+          <h2 className="h2" id="about-title" data-split>
             From field to port —<br />
             one team, one standard
           </h2>
@@ -19,7 +19,7 @@ export default function About() {
         </div>
         <ol className="about__steps">
           {STEPS.map(({ icon: Icon, title, text }) => (
-            <li className="step" key={title} data-reveal>
+            <li className="step" key={title} data-reveal="scale">
               <span className="ic-tile ic-tile--halo">
                 <Icon size={22} strokeWidth={2} />
               </span>
