@@ -1,20 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { Startup } from '../lib/startup';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { Rotate3d } from 'lucide-react';
 import { PORTS } from '../data/content';
-import { hasWebGL } from '../lib/boot';
-import { runtime } from '../lib/registry';
 
 const CARD_MS = 4000; // the card changes on its own this often
 const HOLD_MS = 9000; // a port the visitor picked stays this long
 
 const coarse = () => window.matchMedia('(pointer: coarse)').matches;
 
-// The globe of the "Global reach" section: three.js is loaded once the
-// section comes near. Routes draw themselves when it enters the screen;
+// Warm up the globe during startup. Routes draw when it enters the screen;
 // the port card cycles every 4 s and its route lights up. The globe can be
 // dragged around; a port (its marker or its bar on the card) can be picked.
-export default function Globe() {
+export default function Globe({ru, reduced}) {
+  const startup = useContext(Startup);
   const box = useRef(null);
   const canvas = useRef(null);
   const tag = useRef(null);
@@ -23,6 +22,7 @@ export default function Globe() {
   const [hold, setHold] = useState(0); // > 0 while a picked port stays
   const [inView, setInView] = useState(false);
   const [on, setOn] = useState(false);
+  const [fallback, setFallback] = useState(false);
   const [used, setUsed] = useState(false); // the hint goes once the globe was touched
   const [touch] = useState(coarse);
 
@@ -35,7 +35,6 @@ export default function Globe() {
   selectRef.current = select;
 
   useEffect(() => {
-    if (!hasWebGL()) return undefined;
     let alive = true;
     let globe = null;
     let visible = false;
@@ -46,7 +45,7 @@ export default function Globe() {
 
     const tick = (_, dt) => {
       if (!globe || !visible) return;
-      globe.render(dt, { still: runtime.reduced });
+      globe.render(dt, { still: reduced });
       const l = globe.label();
       const a = Math.max(0, Math.min(1, (l.facing - 0.12) / 0.2));
       tag.current.style.transform = `translate(${l.x.toFixed(1)}px, ${l.y.toFixed(1)}px)`;
@@ -56,26 +55,26 @@ export default function Globe() {
     const start = () =>
       import('../lib/globe3d.js').then(({ createGlobe }) => {
         if (!alive) return;
+        if (!cv.getContext('webgl2', { alpha: true, antialias: true })) {
+          setFallback(true);
+          return;
+        }
         globe = createGlobe(cv, { ports: PORTS });
+        globe.render(0, { still: true });
         api.current = globe;
-        if (import.meta.env.DEV) window.__globe = globe; // for poking at it from the console
+
         ro = new ResizeObserver(() => globe.resize());
         ro.observe(cv);
         gsap.ticker.add(tick);
         setOn(true);
         if (entered) globe.draw();
+      }).catch(() => {
+        if (alive) setFallback(true);
+      }).finally(() => {
+        if (alive) startup.report('globe');
       });
 
-    // load early, draw the routes once the globe is well in view
-    const near = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        near.disconnect();
-        start();
-      },
-      { rootMargin: '900px 0px' },
-    );
-    near.observe(el);
+    start();
     const vis = new IntersectionObserver(([e]) => (visible = e.isIntersecting), { rootMargin: '100px 0px' });
     vis.observe(el);
     const enter = new IntersectionObserver(
@@ -153,7 +152,6 @@ export default function Globe() {
 
     return () => {
       alive = false;
-      near.disconnect();
       vis.disconnect();
       enter.disconnect();
       ro?.disconnect();
@@ -167,7 +165,7 @@ export default function Globe() {
       globe = null;
       api.current = null;
     };
-  }, []);
+  }, [reduced, startup]);
 
   useEffect(() => {
     api.current?.setActive(active);
@@ -180,7 +178,7 @@ export default function Globe() {
     return () => io.disconnect();
   }, []);
   useEffect(() => {
-    if (!inView) return undefined;
+    if (!on || !inView || reduced) return undefined;
     const t = setTimeout(
       () => {
         setHold(0);
@@ -189,55 +187,23 @@ export default function Globe() {
       hold ? HOLD_MS : CARD_MS,
     );
     return () => clearTimeout(t);
-  }, [active, hold, inView]);
+  }, [active, hold, inView, reduced, on]);
 
-  const port = PORTS[active];
+  const names = ['Роттердам', 'Рига', 'Мерсин', 'Джебель-Али', 'Нава-Шева', 'Шанхай'];
   return (
-    <div className={`globe${on ? ' is-on' : ''}${used ? ' is-used' : ''}`} ref={box}>
-      <div className="globe__glow" aria-hidden="true" />
+    <div className={'globe' + (fallback ? ' still' : '')} ref={box}>
       <canvas className="globe__cv" ref={canvas} aria-hidden="true" />
       <div className="globe__tag" ref={tag} aria-hidden="true">
-        <span>
-          <i /> Tashkent · HQ
-        </span>
+        <span>{ru ? 'Ташкент' : 'Tashkent'}</span>
       </div>
-      <p className="globe__hint" aria-hidden="true">
-        <Rotate3d size={16} strokeWidth={2} />
-        {touch ? 'Swipe to turn · tap a port' : 'Drag to turn · click a port'}
-      </p>
-      <div className="port" data-reveal="scale">
-        <div className="port__in" key={port.name} aria-live="polite">
-          <p className="port__name">{port.name}</p>
-          <p className="port__country">{port.country}</p>
-          <dl className="port__rows">
-            <div>
-              <dt>Transit time</dt>
-              <dd>{port.transit}</dd>
-            </div>
-            <div>
-              <dt>Route</dt>
-              <dd>{port.route}</dd>
-            </div>
-            <div>
-              <dt>Shipments</dt>
-              <dd>{port.shipments}</dd>
-            </div>
-          </dl>
-        </div>
-        <ol className="port__dots">
-          {PORTS.map((p, i) => (
-            <li key={p.name}>
-              <button type="button" aria-label={`Show the route to ${p.name}`} aria-pressed={i === active} onClick={() => select(i)}>
-                {i === active && (
-                  <i
-                    key={`${active}-${hold}-${inView}`}
-                    style={{ animationDuration: `${hold ? HOLD_MS : CARD_MS}ms`, animationPlayState: inView ? 'running' : 'paused' }}
-                  />
-                )}
-              </button>
-            </li>
-          ))}
-        </ol>
+      {!used && on && <p className="hint">
+        <Rotate3d size={18} />
+        {ru ? 'Поверните глобус' : touch ? 'Swipe to rotate' : 'Drag to rotate'}
+      </p>}
+      <div className="ports">
+        {fallback ? PORTS.map(({ name }, i) => <span key={name}>{ru ? names[i] : name}</span>) : PORTS.map(({ name }, i) => (
+          <button key={name} aria-pressed={i === active} onClick={() => select(i)}>{ru ? names[i] : name.replace('Port of ', '')}</button>
+        ))}
       </div>
     </div>
   );

@@ -1,69 +1,47 @@
-import { useRef } from 'react';
-import { gsap } from 'gsap';
-import { useGSAP } from '@gsap/react';
-import { ArrowRight } from 'lucide-react';
-import { CHECKPOINTS } from '../data/content';
+import { useState } from 'react';
+import { ArrowUpRight, Plus } from 'lucide-react';
+import { CERTIFICATES } from '../data/content';
 
-export default function Quality() {
-  const root = useRef(null);
+const process = [
+  ['beans', 'Sourcing', 'We contract directly with farms across Uzbekistan. Each delivery is weighed and sampled on arrival.', 'Закупка', 'Работаем напрямую с фермерами по всему Узбекистану. Взвешиваем каждую поставку и берём пробы.'],
+  ['sorting', 'Optical sorting', 'We clean and grade the harvest by size. Optical sorters separate damaged produce before a final visual check.', 'Оптическая сортировка', 'Очищаем урожай и калибруем по размеру. После оптической сортировки инспекторы проверяют продукцию вручную.'],
+  ['lab', 'Laboratory testing', 'Our lab checks moisture, purity and safety. You receive the test results and product specifications with your quote.', 'Лаборатория', 'Проверяем влажность, чистоту и безопасность каждой партии. К предложению прикладываем результаты анализов и спецификацию.'],
+  ['factory', 'Packing & storage', 'We pack in bulk or under your own label. Our 10,000 m² of warehouses include cold storage for 1,000 tonnes.', 'Упаковка и хранение', 'Фасуем оптом или под вашей маркой. На складах площадью 10 000 м² есть холодильные камеры на 1 000 тонн.'],
+];
 
-  useGSAP(
-    () => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const q = gsap.utils.selector(root);
-      // the photo drifts inside its frame
-      gsap.fromTo(
-        q('.qcard__bg'),
-        { yPercent: -6, scale: 1.12 },
-        { yPercent: 6, scale: 1.04, ease: 'none', scrollTrigger: { trigger: q('.qcard')[0], start: 'top bottom', end: 'bottom top', scrub: true } },
-      );
-      const tl = gsap.timeline({ scrollTrigger: { trigger: q('.qcard')[0], start: 'top 75%', once: true } });
-      tl.fromTo(
-        q('.qcard'),
-        { clipPath: 'inset(8% 6% 8% 6% round 3.2rem)' },
-        { clipPath: 'inset(0% 0% 0% 0% round 3.2rem)', duration: 1.2, ease: 'power3.out', clearProps: 'clipPath' },
-      )
-        .from(q('.qcard__quote > *'), { y: 30, autoAlpha: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, 0.3)
-        .from(q('.check'), { y: 80, autoAlpha: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out' }, 0.45);
-    },
-    { scope: root },
-  );
-
+export default function Quality({ ru, choose }) {
+  const [step, setStep] = useState(0);
+  const [cert, setCert] = useState(0);
+  const selected = CERTIFICATES[cert].id;
   return (
-    <section className="quality" id="quality" ref={root} aria-labelledby="quality-title">
-      <div className="wrap quality__in">
-        <div className="quality__txt">
-          <h2 className="h2 h2--lg" id="quality-title" data-split>
-            Quality is built in
-            <br />
-            at every step
-          </h2>
-          <p data-reveal>Every batch follows the same controlled path, from intake at the gate to the sealed bag in the container. Three checkpoints decide whether it moves on.</p>
-          <ul className="chips chips--beige" data-stagger>
-            <li>ISO 22000</li>
-            <li>HACCP</li>
-            <li>In-house lab</li>
-          </ul>
-          <a className="link quality__link" href="#certificates" data-reveal>
-            How we control quality <ArrowRight size={18} strokeWidth={2} />
-          </a>
+    <section id="quality">
+      <div className="process">
+        <div className="photos">
+          {process.map(([img], i) => <img key={img} loading="lazy" alt="" className={Math.max(0, step) === i ? 'current' : ''} src={'/img/photos/' + img + '.webp'} />)}
         </div>
-        <figure className="qcard">
-          <img className="qcard__bg" src="/img/photos/factory.webp" alt="Sorting line at the Tashkent plant" loading="lazy" />
-          <blockquote className="qcard__quote">
-            <p>“Every batch is checked by hand before it leaves the line.”</p>
-            <cite>Quality control team · Tashkent</cite>
-          </blockquote>
-          <ul className="qcard__checks">
-            {CHECKPOINTS.map((c) => (
-              <li className="check" key={c.title}>
-                <img src={`/img/photos/${c.img}.webp`} alt="" loading="lazy" />
-                <h3>{c.title}</h3>
-                <p>{c.text}</p>
-              </li>
-            ))}
-          </ul>
-        </figure>
+        <div className="steps">
+          <h2 data-reveal>{ru ? 'Контроль качества' : 'Quality control'}</h2>
+          {process.map(([img, title, text, titleRu, textRu], i) => (
+            <div className="step" key={img}>
+              <button onClick={() => setStep(step === i ? -1 : i)} aria-expanded={i === step} aria-controls={img}>
+                <small>0{i + 1}</small>{ru ? titleRu : title}<Plus />
+              </button>
+              <div id={img} aria-hidden={i !== step}><p>{ru ? textRu : text}</p></div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="certs wrap" id="certificates">
+        <div>
+          <h3>{ru ? 'Сертификаты' : 'Certificates'}</h3>
+          <p>{ru ? 'Уточните у отдела экспорта, какие сертификаты доступны для вашего продукта и рынка.' : 'Our export team can confirm which certificates apply to your product and destination.'}</p>
+        </div>
+        <div>
+          <select aria-label={ru ? 'Выберите сертификат' : 'Choose a certificate'} value={cert} onChange={e => setCert(Number(e.target.value))}>
+            {CERTIFICATES.map(({ id }, i) => <option key={id} value={i}>{id}</option>)}
+          </select>
+          <a href="#contacts" className="link" onClick={() => choose((ru ? 'Сертификат ' : 'Certificate ') + selected)}>{ru ? 'Запросить копию' : 'Request a copy'}<ArrowUpRight /></a>
+        </div>
       </div>
     </section>
   );

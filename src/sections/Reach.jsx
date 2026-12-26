@@ -1,25 +1,15 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import Globe from '../components/Globe';
-import Dust from '../components/Dust';
 
-export default function Reach() {
+export default function Reach({ ru, reduced }) {
   return (
-    <section className="reach" aria-labelledby="reach-title">
-      <Dust />
-      <div className="wrap reach__in">
-        <div className="reach__txt">
-          <h2 className="h2" id="reach-title" data-split>
-            We export to
-            <br />
-            55+ countries
-          </h2>
-          <p data-reveal>More than 95% of our output leaves Uzbekistan. We work with importers, distributors, food manufacturers and retail chains, and take care of documents and delivery to the agreed port.</p>
-          <a className="btn btn--cream" href="#contacts" data-reveal>
-            Discuss delivery to your country <ArrowRight size={18} strokeWidth={2} />
-          </a>
-        </div>
-        <Globe />
+    <section className="wrap" id="markets">
+      <div className="market-copy" data-reveal>
+        <h2>{ru ? <>Более 55<br />стран мира</> : <>55+ countries<br />and counting</>}</h2>
+        <p>{ru ? 'Работаем с импортёрами, производителями и торговыми сетями. Подготовим документы и согласуем маршрут до нужного вам порта.' : 'We supply importers, food manufacturers and retailers. Our team prepares the paperwork and arranges delivery to your port.'}</p>
+        <a className="btn" href="#contacts">{ru ? 'Обсудить доставку' : 'Discuss delivery'}<ArrowDown /></a>
       </div>
+      <Globe ru={ru} reduced={reduced} />
     </section>
   );
 }

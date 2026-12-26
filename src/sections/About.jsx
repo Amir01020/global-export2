@@ -1,35 +1,22 @@
-import { ArrowRight } from 'lucide-react';
-import { STEPS } from '../data/content';
+import { ArrowDown } from 'lucide-react';
 
-export default function About() {
+export default function About({ ru }) {
+  const stats = [
+    ['50 000', ru ? 'тонн в год перерабатывают наши линии' : 'tonnes of annual processing capacity'],
+    ['06', ru ? 'производственных площадок' : 'production sites in Uzbekistan'],
+    ['95%+', ru ? 'продукции идёт на экспорт' : 'of our produce goes to export'],
+  ];
   return (
-    <section className="about" id="about" aria-labelledby="about-title">
-      <div className="wrap">
-        <div className="about__head">
-          <h2 className="h2" id="about-title" data-split>
-            From field to port —<br />
-            one team, one standard
-          </h2>
-          <div className="about__side" data-reveal>
-            <p>We source from Uzbek farms, process on our own lines, test every batch and handle the export paperwork — so you work with one accountable partner.</p>
-            <a className="link" href="#about">
-              About the company <ArrowRight size={18} strokeWidth={2} />
-            </a>
-          </div>
+    <section id="about">
+      <div className="story">
+        <div data-reveal>
+          <h2>{ru ? <>Качество<br />в нашей ДНК</> : <>Quality is<br />in our DNA</>}</h2>
+          <p>{ru ? 'Мы знаем, в каком хозяйстве вырастили каждый урожай. Сами сортируем продукцию, проверяем каждую партию в лаборатории и готовим документы для экспорта.' : 'We know the farms behind each harvest. Our team sorts the produce, tests every batch in our lab and prepares the documents for your market.'}</p>
+          <a className="btn" href="#products">{ru ? 'Наша продукция' : 'Explore products'}<ArrowDown /></a>
         </div>
-        <ol className="about__steps">
-          {STEPS.map(({ icon: Icon, title, text }) => (
-            <li className="step" key={title} data-reveal="scale">
-              <span className="ic-tile ic-tile--halo">
-                <Icon size={22} strokeWidth={2} />
-              </span>
-              <div>
-                <h3 className="step__title">{title}</h3>
-                <p className="step__text">{text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <dl data-reveal>
+          {stats.map(([n, label]) => <div key={n}><dt>{n}</dt><dd>{label}</dd></div>)}
+        </dl>
       </div>
     </section>
   );

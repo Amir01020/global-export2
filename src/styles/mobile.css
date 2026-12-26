@@ -1,715 +1,93 @@
-/* Phones and tablets (< 1024 px): one column. The design has no mobile
-   frame, so this follows its blocks top to bottom. 1rem = 10 px on a
-   390 px phone, a little more on tablets. */
-
-@media (max-width: 1023px) {
-  html {
-    font-size: min(calc(100vw / 39), 11px);
-  }
-
-  body {
-    font-size: 1.5rem;
-  }
-
-  .wrap {
-    padding: 0 2rem;
-  }
-
-  .h2,
-  .h2--lg {
-    font-size: 3.2rem;
-    line-height: 1.2;
-  }
-
-  /* ---- header + menu ---- */
-  :root {
-    --hd: 6.4rem;
-  }
-
-  /* an open menu needs the solid header behind it */
-  .hd.is-open {
-    color: var(--ink);
-    background: var(--cream);
-  }
-
-  .hd.is-open .hd__logo {
-    color: #20295a;
-  }
-
-  .hd.is-open .pill {
-    background: #f6f6f6;
-  }
-
-  .hd__logo svg {
-    width: 11.6rem;
-  }
-
-  .hd__nav {
-    position: fixed;
-    top: 6.4rem;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    gap: 0.8rem;
-    margin: 0;
-    padding: 1.6rem 2rem 2.4rem;
-    background: var(--cream);
-    box-shadow: 0 2rem 3rem -2rem rgba(0, 0, 0, 0.25);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-1rem);
-    transition:
-      opacity 0.3s,
-      transform 0.4s var(--ease),
-      visibility 0s 0.4s;
-  }
-
-  .hd.is-open .hd__nav {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition:
-      opacity 0.3s,
-      transform 0.4s var(--ease);
-  }
-
-  .hd__nav .pill {
-    justify-content: space-between;
-    height: 5.2rem;
-    font-size: 1.6rem;
-  }
-
-  .hd__lang {
-    margin-left: auto;
-  }
-
-  .hd__cta {
-    display: none;
-  }
-
-  .hd__burger {
-    display: grid;
-    align-content: center;
-    gap: 0.6rem;
-    width: 4.4rem;
-    height: 4.4rem;
-    margin-left: 1.2rem;
-    padding: 0 1.1rem;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.14);
-    transition: background-color 0.45s;
-  }
-
-  .hd.is-solid .hd__burger,
-  .hd.is-open .hd__burger {
-    background: #f1f1ec;
-  }
-
-  .hd__burger i {
-    display: block;
-    height: 2px;
-    border-radius: 2px;
-    background: currentColor;
-    transition: transform 0.35s var(--ease);
-  }
-
-  .hd.is-open .hd__burger i:first-child {
-    transform: translateY(0.4rem) rotate(45deg);
-  }
-
-  .hd.is-open .hd__burger i:last-child {
-    transform: translateY(-0.4rem) rotate(-45deg);
-  }
-
-  /* ---- hero ---- */
-  .hero {
-    height: auto;
-    min-height: 100svh;
-    padding-bottom: 2.4rem;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .hero__glow {
-    left: auto;
-    right: -14rem;
-    top: calc(16rem + var(--hd));
-    width: 40rem;
-    height: 50rem;
-  }
-
-  .hero__photo {
-    right: -11rem;
-    top: auto;
-    bottom: 13rem;
-    width: 25rem;
-    height: auto;
-    aspect-ratio: 626 / 1117;
-    opacity: 0.95;
-    /* the cut-out photo still carries a dark corner of its backdrop */
-    -webkit-mask-image:
-      linear-gradient(to right, transparent 4%, #000 34%),
-      linear-gradient(to bottom, transparent 2%, #000 22%);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(to right, transparent 4%, #000 34%),
-      linear-gradient(to bottom, transparent 2%, #000 22%);
-    mask-composite: intersect;
-  }
-
-  .hero__in {
-    padding-top: calc(5.6rem + var(--hd));
-  }
-
-  .hero__title {
-    font-size: 4.2rem;
-    line-height: 1.16;
-  }
-
-  .hero__line {
-    width: auto;
-  }
-
-  .hero__lead {
-    max-width: 30rem;
-    font-size: 1.6rem;
-  }
-
-  .hero__btns {
-    flex-wrap: wrap;
-    margin-top: 2.4rem;
-  }
-
-  .hero__btns .btn--white,
-  .hero__btns .btn--line {
-    width: auto;
-  }
-
-  .hero__bar {
-    position: relative;
-    bottom: auto;
-    margin-top: auto;
-    padding-top: 22rem;
-  }
-
-  .hero__stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.6rem 1.2rem;
-    height: auto;
-    padding: 1.8rem 1.6rem;
-    border-radius: 2rem;
-  }
-
-  .stat {
-    gap: 1rem;
-    align-items: flex-start;
-  }
-
-  .stat__num {
-    font-size: 2rem;
-  }
-
-  .stat__label {
-    font-size: 1.2rem;
-    line-height: 1.3;
-  }
-
-  /* ---- about ---- */
-  .about {
-    padding: 7.2rem 0;
-  }
-
-  .about__head {
-    flex-direction: column;
-    gap: 2rem;
-  }
-
-  .about__side {
-    width: auto;
-    margin: 0;
-  }
-
-  .about__side p {
-    font-size: 1.5rem;
-  }
-
-  .about__steps {
-    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-    gap: 1.2rem;
-    margin-top: 3.2rem;
-  }
-
-  .step {
-    min-height: 0;
-    gap: 2.4rem;
-    padding: 2rem;
-  }
-
-  .step__title {
-    font-size: 1.8rem;
-  }
-
-  .step__text {
-    font-size: 1.4rem;
-  }
-
-  /* ---- products ---- */
-  .supply {
-    padding: 7.2rem 0;
-  }
-
-  .supply__nav {
-    display: none;
-  }
-
-  .supply__track {
-    --edge: 2rem;
-    gap: 1.2rem;
-    margin-top: 2.8rem;
-    scroll-snap-type: x mandatory;
-  }
-
-  .prod {
-    width: min(30rem, 78vw);
-    min-height: 0;
-    padding: 0 2rem 2.4rem;
-    border-radius: 2.4rem;
-  }
-
-  .prod__img {
-    height: auto;
-    aspect-ratio: 13 / 10;
-    margin: 0 -2rem;
-  }
-
-  .prod__name {
-    margin-top: 1.6rem;
-    font-size: 2.2rem;
-  }
-
-  .prod__text {
-    font-size: 1.4rem;
-  }
-
-  .prod__cta {
-    padding-top: 2.4rem;
-    font-size: 1.5rem;
-  }
-
-  /* ---- global reach ---- */
-  .reach {
-    height: auto;
-    padding: 7.2rem 0 4rem;
-  }
-
-  .reach__txt {
-    position: relative;
-    left: auto;
-    top: auto;
-    width: auto;
-  }
-
-  .reach__txt p {
-    font-size: 1.5rem;
-  }
-
-  .reach__txt .btn {
-    white-space: normal;
-    height: auto;
-    min-height: 4.8rem;
-    padding: 1rem 2.2rem;
-  }
-
-  .globe {
-    position: relative;
-    left: auto;
-    top: auto;
-    width: min(calc(100vw + 6rem), 64rem);
-    height: auto;
-    aspect-ratio: 1;
-    margin: 2rem auto 0;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-
-  .port {
-    left: 50%;
-    top: auto;
-    bottom: 1rem;
-    transform: translateX(-50%);
-    width: min(28rem, calc(100vw - 4rem));
-  }
-
-  /* ---- timeline: one column, the line on the left ---- */
-  .why {
-    padding: 7.2rem 0 6.4rem;
-  }
-
-  .why__title {
-    text-align: left;
-  }
-
-  .tl {
-    margin-top: 6.4rem;
-    padding-left: 6.4rem;
-  }
-
-  .tl__line {
-    left: 2.4rem;
-  }
-
-  .tl__item,
-  .tl__item:last-of-type {
-    height: auto;
-    padding-bottom: 4.8rem;
-  }
-
-  .tl__node {
-    left: -4rem;
-    width: 4.8rem;
-    height: 4.8rem;
-    margin: -2.4rem 0 0 -2.4rem;
-  }
-
-  .tl__node i {
-    width: 2.8rem;
-    height: 2.8rem;
-  }
-
-  .tl__node i::after {
-    width: 1.2rem;
-    height: 1.2rem;
-  }
-
-  .tl__no,
-  .tl__arm {
-    display: none;
-  }
-
-  .tl__body,
-  .tl__item--l .tl__body,
-  .tl__item--r .tl__body {
-    position: relative;
-    top: -2.4rem;
-    left: auto;
-    right: auto;
-    width: auto;
-    align-items: flex-start;
-    text-align: left;
-  }
-
-  .tl__item--l .tl__body {
-    transform: translateX(4rem);
-  }
-
-  .tl__body .ic-tile {
-    width: 4.8rem;
-    height: 4.8rem;
-  }
-
-  .tl__title {
-    margin-top: 1.4rem;
-    font-size: 2rem;
-  }
-
-  .tl__text {
-    margin-top: 0.8rem;
-    font-size: 1.5rem;
-  }
-
-  .tl__end {
-    left: 2.4rem;
-  }
-
-  .why__cta {
-    margin-top: 1.6rem;
-    text-align: left;
-  }
-
-  /* ---- quality ---- */
-  .quality {
-    padding: 7.2rem 0;
-  }
-
-  .quality__in {
-    flex-direction: column;
-    gap: 3.2rem;
-  }
-
-  .quality__txt {
-    width: auto;
-    padding: 0;
-  }
-
-  .quality__txt p {
-    font-size: 1.5rem;
-  }
-
-  .quality__link {
-    margin-top: 2.4rem;
-  }
-
-  .qcard {
-    width: auto;
-    height: auto;
-    padding: 2.4rem 1.6rem 1.6rem;
-    border-radius: 2.4rem;
-  }
-
-  .qcard__quote {
-    position: relative;
-    top: auto;
-    left: auto;
-  }
-
-  .qcard__quote p {
-    font-size: 2.4rem;
-    line-height: 1.25;
-  }
-
-  .qcard__checks {
-    position: relative;
-    left: auto;
-    bottom: auto;
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    margin-top: 18rem;
-  }
-
-  .check {
-    display: grid;
-    grid-template-columns: 10rem 1fr;
-    column-gap: 1.4rem;
-    align-items: center;
-    min-height: 0;
-    padding: 1rem;
-    border-radius: 1.6rem;
-  }
-
-  .check img {
-    grid-row: span 2;
-    height: 8rem;
-    border-radius: 1rem;
-  }
-
-  .check h3 {
-    margin: 0;
-    font-size: 1.6rem;
-    align-self: end;
-  }
-
-  .check p {
-    margin: 0.4rem 0 0;
-    font-size: 1.3rem;
-    align-self: start;
-  }
-
-  /* ---- certificates ---- */
-  .certs {
-    padding-top: 7.2rem;
-  }
-
-  .certs__in {
-    flex-direction: column;
-  }
-
-  .cert-logo {
-    width: auto;
-    height: 26rem;
-    order: 2;
-  }
-
-  .cert-logo__disc {
-    width: 18rem;
-    height: 18rem;
-  }
-
-  .cert-logo__name {
-    font-size: 2rem;
-  }
-
-  .certs__side {
-    display: contents;
-  }
-
-  .certs__hint {
-    order: 0;
-  }
-
-  .certs__tabs {
-    order: 1;
-    margin: 0 0 1.2rem;
-  }
-
-  .certs__panel {
-    order: 3;
-    min-height: 0;
-    margin-top: 1.2rem;
-  }
-
-  .certs__copy h3 {
-    font-size: 2rem;
-  }
-
-  .certs__req {
-    margin-top: 2.4rem;
-    width: 100%;
-  }
-
-  /* ---- quote form ---- */
-  .cta-wrap {
-    padding: 6.4rem 1.2rem 9rem;
-  }
-
-  .cta {
-    flex-direction: column;
-    height: auto;
-    padding: 4rem 2rem 2rem;
-    border-radius: 2.8rem;
-  }
-
-  .cta__main {
-    width: auto;
-    padding: 0;
-  }
-
-  .cta__lead {
-    margin-top: 1.6rem;
-    font-size: 1.5rem;
-  }
-
-  .mailf--cta {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.8rem;
-    width: auto;
-    height: auto;
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-
-  .mailf--cta .mailf__field {
-    flex: none;
-    height: 5.2rem;
-    padding: 0 1.8rem;
-    border-radius: 10rem;
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  .mailf--cta .btn {
-    width: 100%;
-  }
-
-  .mailf--cta .mailf__msg {
-    position: static;
-    padding: 0.4rem 1.8rem 0;
-  }
-
-  .cta__badges {
-    flex-wrap: wrap;
-    margin-top: 2.4rem;
-  }
-
-  .contact {
-    width: auto;
-    height: auto;
-    margin-top: 3.2rem;
-    padding: 2rem 1.6rem 0.4rem;
-  }
-
-  .contact li {
-    gap: 1.6rem;
-    padding: 1.4rem 0 1.4rem 0.4rem;
-  }
-
-  .contact b,
-  .contact a {
-    font-size: 1.6rem;
-    word-break: break-word;
-  }
-
-  /* ---- footer ---- */
-  .ft__wave {
-    height: 3rem;
-  }
-
-  .ft__top {
-    flex-direction: column;
-    gap: 3.2rem;
-    padding-top: 4rem;
-  }
-
-  .ft__claim {
-    margin: 0;
-    font-size: 3.2rem;
-    line-height: 1.25;
-  }
-
-  .ft__card {
-    width: auto;
-    padding: 2.4rem 2rem;
-  }
-
-  .ft__mid {
-    grid-template-columns: 1fr 1fr;
-    gap: 3.6rem 2rem;
-    margin-top: 4.8rem;
-    padding-top: 4rem;
-  }
-
-  .ft__brand {
-    grid-column: 1 / -1;
-  }
-
-  .ft__logo {
-    width: 15rem;
-  }
-
-  .ft__col:last-child {
-    grid-column: 1 / -1;
-  }
-
-  .ft__col a,
-  .ft__col span {
-    font-size: 1.5rem;
-  }
-
-  .ft__bottom {
-    flex-wrap: wrap;
-    gap: 1.6rem;
-    margin-top: 4rem;
-    padding: 2rem 0 3.2rem;
-  }
-
-  .ft__bottom p {
-    width: 100%;
-    order: 3;
-  }
-
-  .ft__privacy {
-    margin-left: 0;
-  }
-
-  .ft__bottom .round {
-    margin-left: auto;
-  }
+@media(max-width:1080px) {
+  header nav { gap:1.35vw }
+  header nav a:last-child { display:none }
+  .catalogue { gap:4%; grid-template-columns:38% 58% }
+  .product-copy { flex-direction:column; align-items:flex-start; gap:1rem }
+  .certs>div+div { flex-wrap:wrap; gap:.7rem }
+  .ports button { padding:.7rem .5rem }
+  #hero p { font-size:16px; width:32%; top:calc(100svh + 5vw) }
 }
-
-@media (max-width: 520px) {
-  .about__steps {
-    grid-template-columns: 1fr;
-  }
-
-  .step {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 1.6rem;
-  }
-
-  .step .ic-tile {
-    width: 4.8rem;
-    height: 4.8rem;
-  }
+@media(max-width:900px) {
+  header nav { display:none }
+  .menu { width:40px }
+  .menu i { width:24px }
+  .email { display:none }
+  #markets { grid-template-columns:40% 60% }
+}
+@media(max-width:799px) {
+  :root { --pad:6vw; --bar:72px; --line:3vw }
+  header .btn { display:none }
+  header .square { width:42px }
+  .brand { width:111px }
+  .sheet { padding:1rem 6vw 3rem }
+  #hero { height:calc(100svh + 230px + var(--blend)) }
+  #hero h1 { top:calc(100svh - 9vw); font-size:7.72vw; letter-spacing:-.043em }
+  #hero h1:before { animation:none }
+  #hero p { top:calc(100svh + 36px); left:var(--pad); width:min(82%,400px); font-size:18px }
+  .play { top:calc(100svh - 9vw - 19vw); width:40px }
+  .film:after { background:linear-gradient(#0517129e,transparent 34%,#0c180e21 53%,#0c160cc7) }
+  .story { width:100% }
+  .story>div { min-height:103svh; justify-content:flex-start; padding-top:max(14vw, 86px) }
+  .story h2 { font-size:clamp(52px,11vw,75px) }
+  .story p,.market-copy p { font-size:1.06rem; margin:1.4rem 0 1.8rem }
+  .story dl { min-height:82svh; justify-content:flex-end; padding-bottom:23svh }
+  .story dl div { padding:1.3rem 0 }
+  dt { font-size:10vw }
+  .helix:after { background:linear-gradient(#e0e9e3ee,#e0e9e3ec 40%,transparent 64%,#e0e9e322) }
+  .story dl { background:linear-gradient(transparent,#e0e9e3ed 40%,#e0e9e3ed 65%,transparent); margin-inline:calc(-1 * var(--pad)); padding-inline:var(--pad) }
+  .harvest { --space:2.5rem; --hold:58svh }
+  #contacts { padding-block:15vw 9vw }
+  .product-heading.visible { opacity:var(--reveal,1); transition:none }
+  .product-heading { grid-template-columns:1fr auto auto; gap:.5rem }
+  .product-heading h2 { font-size:min(10.6vw,66px) }
+  :lang(ru) .product-heading h2 { font-size:min(9.1vw,66px) }
+  h2 { font-size:clamp(42px,9.8vw,66px) }
+  .switcher { display:contents }
+  .switcher span { display:none }
+  .catalogue,.process,.certs,.contact-main,#markets { grid-template-columns:1fr; gap:0 }
+  .catalogue { margin:2rem 0 1.5rem }
+  .selection { display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; column-gap:1rem; grid-row:2; margin-top:1.5rem }
+  .selection button { font-size:1.08rem; gap:.5rem; line-height:1.1 }
+  .selection button[aria-pressed=true] { padding-inline:.5rem }
+  .selection button[aria-pressed=true]:after { display:none }
+  .selection small { font-size:.75rem }
+  .more { gap:.75rem; margin-block:0; padding-top:6rem; justify-content:flex-start; height:145vw; min-height:530px; max-height:720px; mask-image:linear-gradient(transparent,black 16%,black 80%,transparent) }
+  .more h3 { font-size:8.9vw }
+  .more p { max-width:min(23em,95%) }
+  .more .helix:after { background:linear-gradient(#e7eae0 0%,#e7eae0b0 27%,transparent 56%) }
+  .harvest>.helix.still svg { width:100% }
+  .more .helix.still { background-position:center 78%; background-size: auto 42% }
+  .product { gap:1.75rem }
+  .bowl { width:min(95%,415px) }
+  .product-copy { padding-top:1rem }
+  .product-copy p { min-height:4.45em }
+  .steps { padding:12vw 0 3vw }
+  .steps h2 { font-size:9vw; margin-bottom:2rem }
+  .photos { height:62vw }
+  .certs { padding-block:12vw; gap:1.5rem }
+  .certs>div+div { padding:0; gap:1.4rem }
+  #markets { padding-block:15vw 3rem }
+  .globe { height:calc(100vw + 95px); min-height:0; margin:2rem -6vw 0 }
+  .globe__cv { height:calc(100% - 70px) }
+  .hint { top:0; right:var(--pad) }
+  .ports { padding-inline:5vw }
+  .ports button { width:33.3%; font-size:.85rem; padding:.75rem .2rem }
+  .contact-main { gap:3.8rem; margin:0 0 4rem }
+  .contact-main h2 { margin-bottom:1.5rem }
+  .base { flex-wrap:wrap; gap:1rem; padding-bottom:0 }
+  .base small { order:3; width:100% }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  #hero h1 { font-size:4.9vw; top:calc(100svh - 4vw) }
+  .play { top:calc(100svh - 4vw) }
+  .story>div { min-height:140svh }
+  .helix:after { background:linear-gradient(90deg,#e0e9e3 10%,transparent) }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*:before,*:after { animation:none!important; transition:none!important; scroll-behavior:auto!important }
+  [data-reveal]:not(.visible) { opacity:1; translate:none }
+  .film { position:absolute }
+  .harvest { --hold:0px }
+  .harvest>.helix { position:absolute; inset:0 0 auto; margin:0 }
+  .harvest { position:relative }
 }

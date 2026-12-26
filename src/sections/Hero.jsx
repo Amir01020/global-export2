@@ -1,85 +1,89 @@
-import { useRef } from 'react';
-import { gsap } from 'gsap';
-import { useGSAP } from '@gsap/react';
-import { ArrowRight } from 'lucide-react';
-import HeroDna from '../components/HeroDna';
-import Dust from '../components/Dust';
-import { STATS } from '../data/content';
-import { onReady } from '../lib/boot';
-import { runtime } from '../lib/registry';
+import { Startup } from '../lib/startup';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { Pause, Play } from 'lucide-react';
 
-const fmt = (n) => Math.round(n).toLocaleString('en-US');
+// Fetch only the selected encode, then play the same bytes from memory.
+async function downloadFilm(signal, startup) {
+  const portrait = matchMedia('(max-width: 700px) and (orientation: portrait)').matches;
+  const response = await fetch(portrait ? '/film/mobile.mp4' : '/film/production.mp4', { signal });
+  if (!response.ok) throw new Error('Video unavailable');
+  const total = Number(response.headers.get('Content-Length'));
+  if (!total || !response.body) return response.blob();
+  const reader = response.body.getReader();
+  const chunks = [];
+  let loaded = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    loaded += value.byteLength;
+    startup.report('film', Math.min(loaded/total, 1)*.95);
+  }
+  return new Blob(chunks, { type: 'video/mp4' });
+}
 
-export default function Hero() {
-  const root = useRef(null);
-
-  useGSAP(
-    () => {
-      const q = gsap.utils.selector(root);
-      const nums = q('.stat__num b');
-      if (runtime.reduced || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      gsap.set(q('.hero__line > span'), { yPercent: 110 });
-      gsap.set(q('.hero__lead, .hero__btns'), { autoAlpha: 0, y: 24 });
-      gsap.set(q('.hero__stats'), { autoAlpha: 0, y: 40 });
-      nums.forEach((b) => (b.textContent = '0'));
-      const off = onReady(() => {
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-        tl.to(q('.hero__line > span'), { yPercent: 0, duration: 1.1, stagger: 0.12 })
-          .to(q('.hero__lead'), { autoAlpha: 1, y: 0, duration: 0.8 }, 0.45)
-          .to(q('.hero__btns'), { autoAlpha: 1, y: 0, duration: 0.8 }, 0.6)
-          .to(q('.hero__stats'), { autoAlpha: 1, y: 0, duration: 1 }, 0.8);
-        nums.forEach((b, i) => {
-          const o = { v: 0 };
-          tl.to(o, { v: STATS[i].value, duration: 1.6, ease: 'power2.out', onUpdate: () => (b.textContent = fmt(o.v)) }, 0.95 + i * 0.08);
-        });
-      });
-      return off;
-    },
-    { scope: root },
-  );
-
+export default function Hero({ ru, reduced, ready }) {
+  const startup = useContext(Startup);
+  const [failed, setFailed] = useState(false);
+  const film = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(reduced);
+  useEffect(() => setPaused(reduced), [reduced]);
+  useEffect(() => {
+    const video = film.current;
+    const controller = new AbortController();
+    let url;
+    const canPlay = () => startup.report('film');
+    const fail = () => {
+      if (controller.signal.aborted) return;
+      setFailed(true);
+      startup.report('film');
+    };
+    video.addEventListener('canplay', canPlay);
+    video.addEventListener('error', fail);
+    downloadFilm(controller.signal, startup).then(blob => {
+      if (controller.signal.aborted) return;
+      url = URL.createObjectURL(blob);
+      video.src = url;
+      video.load();
+    }).catch(fail);
+    return () => {
+      controller.abort();
+      video.removeEventListener('canplay', canPlay);
+      video.removeEventListener('error', fail);
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [startup]);
+  useEffect(() => {
+    if (!ready || failed) return;
+    const video = film.current;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || entry.intersectionRatio < 0.01 || paused) video.pause();
+      else video.play().catch(() => setPlaying(false));
+    }, { threshold: [0, 0.01] });
+    io.observe(video.closest('section'));
+    return () => io.disconnect();
+  }, [paused, ready, failed]);
+  const toggle = () => {
+    setPaused(playing);
+    if (playing) film.current.pause();
+    else film.current.play().catch(() => setPlaying(false));
+  };
   return (
-    <section className="hero" ref={root} aria-labelledby="hero-title">
-      <Dust />
-      <div className="hero__glow" aria-hidden="true" />
-      <HeroDna hero={root} />
-      <div className="wrap hero__in">
-        <h1 className="hero__title" id="hero-title">
-          <span className="hero__line">
-            <span>Rooted in Uzbekistan.</span>
-          </span>
-          <span className="hero__line hero__line--soft">
-            <span>Trusted worldwide.</span>
-          </span>
-        </h1>
-        <p className="hero__lead">Dried fruits, legumes and nuts — sourced, processed, lab-tested and shipped by one team.</p>
-        <div className="hero__btns">
-          <a className="btn btn--white" href="#contacts">
-            Request a Quote <ArrowRight size={18} strokeWidth={2} />
-          </a>
-          <a className="btn btn--line" href="#products">
-            View products
-          </a>
-        </div>
+    <section id="hero">
+      <div className="film">
+        {failed ? <img src="/film/cover.jpg" alt="" /> :
+          <video ref={film} poster="/film/cover.jpg" muted loop playsInline aria-hidden="true"
+            preload="auto" onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} />}
       </div>
-      <div className="wrap hero__bar">
-        <ul className="hero__stats">
-          {STATS.map(({ icon: Icon, value, suffix, label }) => (
-            <li className="stat" key={label}>
-              <span className="ic-tile ic-tile--sm">
-                <Icon size={20} strokeWidth={2} />
-              </span>
-              <span className="stat__txt">
-                <span className="stat__num">
-                  <b>{fmt(value)}</b>
-                  {suffix}
-                </span>
-                <span className="stat__label">{label}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <h1>
+        <span><b>{ru ? 'Сухофрукты, бобовые' : 'Dried fruits, legumes'}</b></span>
+        <span><b>{ru ? 'и орехи из Узбекистана' : '& nuts from Uzbekistan'}</b></span>
+      </h1>
+      <p>{ru ? 'Закупаем урожай у фермеров, перерабатываем на своих предприятиях и поставляем более чем в 55 стран.' : 'We work directly with farmers, process the harvest at our own facilities and ship to over 55 countries.'}</p>
+      {!failed && <button className="play" onClick={toggle} aria-label={playing ? (ru ? 'Пауза' : 'Pause video') : (ru ? 'Смотреть видео' : 'Play video')}>
+        {playing ? <Pause /> : <Play />}
+      </button>}
     </section>
   );
 }

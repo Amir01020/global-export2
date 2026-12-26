@@ -41,7 +41,7 @@ const FACING = /* glsl */ `
   }
 `;
 
-// sphere body: deep navy, lit from the upper right, green rim on that side
+// sphere body: deep green, lit from the upper right, green rim on that side
 const bodyMaterial = () =>
   new ShaderMaterial({
     vertexShader: /* glsl */ `
@@ -58,8 +58,8 @@ const bodyMaterial = () =>
         vec3 L = normalize(vec3(0.7, 0.55, 0.35));
         float side = clamp(dot(vN, L) * 0.5 + 0.5, 0.0, 1.0);
         float f = 1.0 - max(dot(vN, vV), 0.0);
-        vec3 base = mix(vec3(0.045, 0.05, 0.16), vec3(0.08, 0.11, 0.27), side);
-        vec3 rim = mix(vec3(0.16, 0.18, 0.5), vec3(0.36, 0.9, 0.58), smoothstep(0.45, 0.9, side));
+        vec3 base = mix(vec3(0.035, 0.096, 0.083), vec3(0.077, 0.195, 0.168), side);
+        vec3 rim = mix(vec3(0.19, 0.38, 0.3), vec3(0.69, 0.95, 0.75), smoothstep(0.45, 0.9, side));
         float edge = pow(f, 7.0) * 1.3 + pow(f, 2.2) * 0.22;
         vec3 c = base + rim * edge * (0.25 + 1.2 * side);
         gl_FragColor = vec4(c, 1.0);
@@ -86,7 +86,7 @@ const dotsMaterial = (dpr) =>
         float r = length(d);
         if (r > 0.5) discard;
         float a = smoothstep(0.5, 0.32, r) * smoothstep(0.0, 0.45, vF);
-        gl_FragColor = vec4(0.79, 0.81, 0.96, a * 0.92);
+        gl_FragColor = vec4(0.85, 0.91, 0.8, a * 0.92);
       }`,
   });
 
@@ -114,7 +114,7 @@ const routeMaterial = (dpr) =>
         float r = length(d);
         if (r > 0.5 || vA < 0.01) discard;
         float a = smoothstep(0.5, 0.25, r) * vA * smoothstep(-0.05, 0.25, vF);
-        gl_FragColor = vec4(0.24, 0.86, 0.52, a);
+        gl_FragColor = vec4(0.82, 0.99, 0.52, a);
       }`,
   });
 
@@ -144,7 +144,7 @@ const markerMaterial = (dpr) =>
         float ringR = core + 0.1 + vRing * 0.7;
         float ringA = smoothstep(0.07, 0.0, abs(r - ringR)) * (1.0 - vRing) * step(0.001, vRing);
         float glow = smoothstep(0.75, 0.0, r) * 0.25 * vOn;
-        vec3 green = vec3(0.24, 0.86, 0.52);
+        vec3 green = vec3(0.82, 0.99, 0.52);
         vec3 col = vKind > 0.5 ? mix(green, vec3(1.0), smoothstep(core * 0.75, 0.0, r)) : green;
         if (vKind > 0.5) dotA = max(dotA, smoothstep(core + 0.17, core + 0.12, r) * 0.9);
         float a = (dotA + ringA + glow) * vOn * smoothstep(0.0, 0.3, vF);
@@ -170,7 +170,7 @@ function graticule() {
   }
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(pts, 3));
-  return new LineSegments(g, new LineBasicMaterial({ color: 0x4a52a8, transparent: true, opacity: 0.32, depthWrite: false }));
+  return new LineSegments(g, new LineBasicMaterial({ color: 0x78a798, transparent: true, opacity: 0.32, depthWrite: false }));
 }
 
 function arc(from, to) {
@@ -437,7 +437,7 @@ export function createGlobe(canvas, { ports, view = { lat: 30, lon: 62 }, period
         const age = time - flash[i];
         // Tashkent and the active port keep pulsing
         const pulse = i === 0 || i === active + 1 || i === hovered + 1 ? (time * 0.6 + i * 0.3) % 1 : 0;
-        ring[i] = age < 1.2 ? age / 1.2 : pulse;
+        ring[i] = still ? 0 : age < 1.2 ? age / 1.2 : pulse;
         if (drawStart < 0 && i > 0) on[i] = 0;
       }
       mg.attributes.aOn.needsUpdate = true;

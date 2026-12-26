@@ -1,63 +1,39 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { runtime } from './registry';
-import { isReady, onReady } from './boot';
 
-gsap.registerPlugin(ScrollTrigger);
-
-export default function useSmoothScroll() {
+export default function useSmoothScroll(reduced, ready) {
   useEffect(() => {
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    window.scrollTo(0, 0);
-    runtime.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: !runtime.reduced,
-      allowNestedScroll: true, // the product track scrolls sideways on its own
+    if (!ready) return;
+    const lenis = reduced ? null : new Lenis({
+      autoRaf: true, allowNestedScroll: true,
+      prevent: node => node.tagName === 'DIALOG' || !!document.querySelector('dialog[open]'),
     });
-    runtime.lenis = lenis;
-    if (import.meta.env.DEV) window.__lenis = lenis;
-    lenis.on('scroll', ScrollTrigger.update);
-    let offReady = () => {};
-    if (!isReady()) {
-      lenis.stop();
-      offReady = onReady(() => lenis.start());
-    }
-    const raf = (time) => lenis.raf(time * 1000);
-    gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
-
-    // anchor links go through Lenis, below the sticky header
-    const onClick = (e) => {
-      const a = e.target.closest('a[href^="#"]');
-      if (!a) return;
-      const id = a.getAttribute('href');
-      e.preventDefault();
-      if (id === '#top' || id === '#') {
-        lenis.scrollTo(0, { duration: 1.6 });
-        return;
-      }
-      const target = document.querySelector(id);
+    const navigate = event => {
+      if (!lenis || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href^="#"]');
+      if (!link) return;
+      const target = document.getElementById(link.hash.slice(1));
       if (!target) return;
-      const header = document.querySelector('.hd');
-      lenis.scrollTo(target, { offset: -(header ? header.offsetHeight : 0), duration: 1.4 });
+      event.preventDefault();
+      lenis.scrollTo(target, { duration: 1.1, onComplete: () => {
+        if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      } });
     };
-    document.addEventListener('click', onClick);
-
-    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-    fontsReady.then(() => ScrollTrigger.refresh());
-    window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
-
+    document.addEventListener('click', navigate);
+    const reveal = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.add('visible');
+        reveal.unobserve(target);
+      }
+    }, { rootMargin: '0px 0px -4%' });
+    document.querySelectorAll('[data-reveal]').forEach(el => reveal.observe(el));
     return () => {
-      offReady();
-      document.removeEventListener('click', onClick);
-      gsap.ticker.remove(raf);
-      lenis.destroy();
-      runtime.lenis = null;
+      document.removeEventListener('click', navigate);
+      lenis?.destroy();
+      reveal.disconnect();
     };
-  }, []);
+  }, [reduced, ready]);
 }

@@ -1,96 +1,62 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, Globe, Newspaper, Package, Phone, ShieldCheck, Users } from 'lucide-react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef } from 'react';
+import { ArrowRight, Mail, X } from 'lucide-react';
 import Logo from './Logo';
-import { onReady } from '../lib/boot';
-import { runtime } from '../lib/registry';
+import Language from './Language';
 
-const NAV = [
-  { label: 'Products', href: '#products', icon: Package },
-  { label: 'Quality & Production', href: '#quality', icon: ShieldCheck },
-  { label: 'About', href: '#about', icon: Users },
-  { label: 'News', href: '#news', icon: Newspaper },
-  { label: 'Contacts', href: '#contacts', icon: Phone },
-];
-
-// Fixed header. See-through over the hero; once the hero has scrolled
-// away it turns cream, tucks away while scrolling down and comes back on
-// the way up.
-export default function Header() {
-  const ref = useRef(null);
-  const [open, setOpen] = useState(false);
-
+export default function Header({ ru, switchLanguage }) {
+  const header = useRef(null);
+  const menu = useRef(null);
+  const links = [
+    ['about', ru ? 'О нас' : 'About'],
+    ['products', ru ? 'Продукция' : 'Products'],
+    ['quality', ru ? 'Качество' : 'Quality'],
+    ['markets', ru ? 'Рынки' : 'Markets'],
+    ['contacts', ru ? 'Контакты' : 'Contact'],
+  ];
   useEffect(() => {
-    const el = ref.current;
-    const hero = document.querySelector('.hero');
-    let end = 0; // scroll position where the hero's bottom meets the header's
-    const measure = () => {
-      end = hero ? hero.offsetTop + hero.offsetHeight - el.offsetHeight : 8;
+    const bar = header.current;
+    const hero = document.getElementById('hero');
+    let last = scrollY;
+    const update = () => {
+      const y = Math.max(0, scrollY);
+      bar.classList.toggle('solid', hero.getBoundingClientRect().bottom < bar.offsetHeight);
+      if (Math.abs(y - last) > 5 || y < 80) {
+        bar.classList.toggle('away', y > last && y > 80);
+        last = y;
+      }
     };
-    const apply = (y, dir) => {
-      const past = y > end;
-      el.classList.toggle('is-solid', past);
-      el.classList.toggle('is-hidden', past && dir > 0 && y > end + 240 && !el.matches(':focus-within'));
-    };
-    measure();
-    apply(window.scrollY, 0);
-    const st = ScrollTrigger.create({
-      start: 0,
-      end: 'max',
-      onRefresh: (self) => {
-        measure();
-        apply(self.scroll(), 0);
-      },
-      onUpdate: (self) => apply(self.scroll(), self.direction),
-    });
-
-    // the header drops in with the hero once the preloader lifts
-    const parts = el.querySelectorAll('.hd__in > *');
-    const still = runtime.reduced || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!still) gsap.set(parts, { autoAlpha: 0, y: -18 });
-    const off = onReady(() => {
-      if (!still) gsap.to(parts, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.06, delay: 0.15, clearProps: 'opacity,visibility,transform' });
-    });
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
     return () => {
-      st.kill();
-      off?.();
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
     };
   }, []);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('menu-open', open);
-  }, [open]);
-
+  const nav = links.map(([id, label]) => (
+    <a href={'#' + id} key={id} onClick={() => menu.current.close()}>{label}</a>
+  ));
   return (
-    <header className={`hd${open ? ' is-open' : ''}`} ref={ref}>
-      <div className="wrap hd__in">
-        <a className="hd__logo" href="#top" aria-label="Global Export — home">
-          <Logo />
-        </a>
-        <nav className="hd__nav" aria-label="Main">
-          {NAV.map(({ label, href, icon: Icon }) => (
-            <a key={label} className="pill" href={href} onClick={() => setOpen(false)}>
-              {label}
-              <span className="pill__ic">
-                <Icon size={16} strokeWidth={2} />
-              </span>
-            </a>
-          ))}
-        </nav>
-        <button className="hd__lang" type="button" aria-label="Language: English">
-          <Globe size={18} strokeWidth={1.8} />
-          EN
-          <ChevronDown size={14} strokeWidth={2.2} />
-        </button>
-        <a className="btn btn--green hd__cta" href="#contacts">
-          Request a Quote <ArrowRight size={18} strokeWidth={2} />
-        </a>
-        <button className="hd__burger" type="button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-          <i />
-          <i />
-        </button>
-      </div>
-    </header>
+    <>
+      <header ref={header}>
+        <div className="left">
+          <button className="menu" aria-label={ru ? 'Меню' : 'Menu'} aria-haspopup="dialog" onClick={() => menu.current.showModal()}><i /><i /></button>
+          <nav>{nav}</nav>
+        </div>
+        <a className="brand" href="#top" aria-label="Global Export"><Logo /></a>
+        <div className="actions">
+          <Language ru={ru} switchLanguage={switchLanguage} />
+          <a className="square email" href="mailto:export@globalex.uz" aria-label="export@globalex.uz"><Mail size={19} /></a>
+          <a className="btn" href="#contacts">{ru ? 'Запросить цену' : 'Request a quote'} <ArrowRight /></a>
+        </div>
+      </header>
+      <dialog ref={menu} aria-label={ru ? 'Меню' : 'Menu'} onClick={e => { if (e.target === menu.current) menu.current.close(); }}>
+        <div className="sheet">
+          <div className="between"><Logo /><button className="square" aria-label={ru ? 'Закрыть' : 'Close'} onClick={() => menu.current.close()}><X /></button></div>
+          <nav>{nav}</nav>
+          <a href="mailto:export@globalex.uz">export@globalex.uz</a>
+        </div>
+      </dialog>
+    </>
   );
 }
